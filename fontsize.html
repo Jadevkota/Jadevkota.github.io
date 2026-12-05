@@ -1,0 +1,49 @@
+<!-- Font-size toggle (A− / A / A+) shown in the navbar on every page -->
+<style>
+  .fs-toggle { display: inline-flex; align-items: center; gap: 2px; margin: 0 .4rem; }
+  .fs-toggle button {
+    background: transparent; border: 1px solid rgba(255,255,255,.55); color: #fff;
+    border-radius: 6px; padding: 1px 7px; line-height: 1.4; font-weight: 600; cursor: pointer;
+  }
+  .fs-toggle button:hover, .fs-toggle button:focus-visible { background: rgba(255,255,255,.18); outline: none; }
+  .fs-toggle button:disabled { opacity: .4; cursor: default; }
+  .fs-toggle .fs-sm { font-size: 12px; }
+  .fs-toggle .fs-md { font-size: 14px; }
+  .fs-toggle .fs-lg { font-size: 17px; }
+  @media (max-width: 991.98px) { .fs-toggle { margin: .5rem 0; } }
+</style>
+<script>
+(function () {
+  var STEPS = [90, 100, 112, 125, 140];   // percent of normal size
+  var DEFAULT = 1, KEY = "fontSizeStep";
+  function load() { try { var v = parseInt(localStorage.getItem(KEY), 10); return isNaN(v) ? DEFAULT : v; } catch (e) { return DEFAULT; } }
+  function save(v) { try { localStorage.setItem(KEY, String(v)); } catch (e) {} }
+  var step = Math.min(Math.max(load(), 0), STEPS.length - 1);
+  function apply() {
+    document.documentElement.style.fontSize = STEPS[step] + "%";
+    var dn = document.getElementById("fs-down"), up = document.getElementById("fs-up");
+    if (dn) dn.disabled = step === 0;
+    if (up) up.disabled = step === STEPS.length - 1;
+  }
+  apply();   // early, so pages don't flash at the wrong size
+  document.addEventListener("DOMContentLoaded", function () {
+    var host = document.querySelector(".quarto-navbar-tools") || document.querySelector("#navbarCollapse");
+    if (!host) return;
+    var box = document.createElement("div");
+    box.className = "fs-toggle"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Text size");
+    box.innerHTML =
+      '<button type="button" id="fs-down" class="fs-sm" title="Smaller text" aria-label="Smaller text">A−</button>' +
+      '<button type="button" id="fs-reset" class="fs-md" title="Normal text size" aria-label="Normal text size">A</button>' +
+      '<button type="button" id="fs-up" class="fs-lg" title="Larger text" aria-label="Larger text">A+</button>';
+    host.insertBefore(box, host.firstChild);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "fs-down" && step > 0) step--;
+      else if (b.id === "fs-up" && step < STEPS.length - 1) step++;
+      else if (b.id === "fs-reset") step = DEFAULT;
+      save(step); apply();
+    });
+    apply();
+  });
+})();
+</script>

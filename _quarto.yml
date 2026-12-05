@@ -57,7 +57,9 @@ format:
     toc: true
     code-tools: false
     smooth-scroll: true
-    include-in-header: analytics.html
+    include-in-header:
+      - analytics.html
+      - fontsize.html
 
 execute:
   echo: false
